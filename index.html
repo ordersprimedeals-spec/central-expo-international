@@ -1,0 +1,693 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Central Expo International | Premium Global Trading</title>
+<meta name="description" content="Central Expo International - Premium Tea, Coffee, Spices, Health and Beauty products.">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--navy:#09264a;--blue:#124b83;--gold:#c89b48;--light:#f4f7fb;--ink:#17283d;--muted:#718096;--white:#fff;--line:#e4eaf1;--shadow:0 12px 35px #09264a12}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--ink);background:#fff}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+a{text-decoration:none;color:inherit}
+.topbar{background:var(--navy);color:white;padding:9px 5%;font-size:13px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{position:sticky;top:0;z-index:20;background:#fff;box-shadow:0 3px 15px #09264a12}
+.nav{max-width:1250px;margin:auto;min-height:78px;padding:12px 22px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.brand{display:flex;align-items:center;gap:12px;color:var(--navy);font-weight:900;font-size:19px;line-height:1.15}
+.logo{width:45px;height:45px;border-radius:12px;background:var(--navy);color:white;display:grid;place-items:center;font-size:19px;border:2px solid var(--gold)}
+.brand small{display:block;font-size:10px;letter-spacing:2px;color:var(--gold);margin-top:5px}
+.navlinks{display:flex;align-items:center;gap:22px;font-size:14px;font-weight:700}
+.navlinks a:hover{color:var(--gold)}
+.nav-actions{display:flex;align-items:center;gap:9px}
+.btn{border:0;border-radius:7px;padding:11px 16px;font-weight:700;transition:.2s}
+.btn-primary{background:var(--navy);color:white}
+.btn-primary:hover{background:var(--blue)}
+.btn-gold{background:var(--gold);color:#102744}
+.btn-light{background:#edf2f8;color:var(--navy)}
+.btn-outline{border:1px solid var(--navy);background:white;color:var(--navy)}
+.btn-danger{background:#b83232;color:white}
+.iconbtn{border:1px solid var(--line);background:white;border-radius:8px;padding:10px 12px;color:var(--navy)}
+.hero{min-height:530px;background:linear-gradient(90deg,#061d3aec 0%,#09264acb 45%,#09264a25 100%),url('https://images.unsplash.com/photo-1523906630133-f6934a1ab2b9?auto=format&fit=crop&w=1900&q=85') center/cover;display:flex;align-items:center;color:white}
+.hero-inner{max-width:1200px;margin:auto;width:100%;padding:75px 25px}
+.eyebrow{color:var(--gold);font-size:13px;font-weight:800;letter-spacing:3px;text-transform:uppercase}
+.hero h1{font-size:clamp(38px,5vw,64px);max-width:700px;line-height:1.08;margin:18px 0}
+.hero p{font-size:17px;line-height:1.8;max-width:590px;color:#e1e9f3}
+.hero-buttons{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+.section{padding:75px 22px}
+.container{max-width:1200px;margin:auto}
+.section-head{text-align:center;margin-bottom:35px}
+.section-head .eyebrow{color:var(--gold)}
+.section-head h2{color:var(--navy);font-size:clamp(28px,4vw,38px);margin:12px 0}
+.section-head p{color:var(--muted);line-height:1.7;max-width:650px;margin:auto}
+.stats{background:var(--navy);color:white;padding:27px 20px}
+.stats-inner{max-width:1100px;margin:auto;display:flex;justify-content:space-around;gap:20px;flex-wrap:wrap;text-align:center}
+.stat strong{font-size:30px;color:var(--gold);display:block}
+.stat span{font-size:13px;color:#d8e2ef}
+.category-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:15px}
+.category{background:var(--light);padding:25px 15px;text-align:center;border-radius:12px;border:1px solid var(--line);font-weight:800;color:var(--navy);cursor:pointer;transition:.2s}
+.category:hover{transform:translateY(-4px);border-color:var(--gold);box-shadow:var(--shadow)}
+.category .symbol{font-size:30px;margin-bottom:12px}
+.product-toolbar{display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-bottom:22px}
+.product-toolbar input,.product-toolbar select{max-width:260px}
+input,textarea,select{width:100%;padding:12px 13px;border:1px solid #d8e0ea;border-radius:7px;background:white;color:var(--ink);outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px #124b8314}
+label{font-size:13px;font-weight:700;color:var(--navy);display:block;margin-bottom:7px}
+.field{margin-bottom:15px}
+.product-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.product{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:white;box-shadow:0 5px 20px #09264a08;display:flex;flex-direction:column}
+.product-image{height:210px;background:#edf2f7;position:relative;overflow:hidden}
+.product-image img{width:100%;height:100%;object-fit:cover}
+.product-body{padding:16px;display:flex;flex-direction:column;flex:1}
+.product-cat{font-size:10px;color:var(--gold);font-weight:900;letter-spacing:1.5px;text-transform:uppercase}
+.product h3{margin:8px 0;color:var(--navy);font-size:17px}
+.desc{font-size:13px;line-height:1.6;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.desc.expanded{display:block}
+.seemore{font-size:12px;color:var(--blue);font-weight:700;background:none;border:0;padding:6px 0}
+.price{font-weight:900;color:var(--navy);font-size:18px;margin:9px 0 14px}
+.product-actions{display:flex;gap:7px;margin-top:auto;flex-wrap:wrap}
+.product-actions button{font-size:12px;padding:9px 10px;flex:1}
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:45px;align-items:center}
+.about-photo{width:100%;height:390px;object-fit:cover;border-radius:14px}
+.about-copy h2{color:var(--navy);font-size:36px}
+.about-copy p{color:var(--muted);line-height:1.9}
+.feature-list{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:25px}
+.feature{background:var(--light);padding:15px;border-radius:8px;font-weight:700;color:var(--navy)}
+.join{background:linear-gradient(110deg,#09264aee,#124b83df),url('https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1600&q=80') center/cover;color:white}
+.join .section-head h2,.join .section-head p{color:white}
+.join-card{max-width:720px;margin:auto;background:white;color:var(--ink);padding:30px;border-radius:14px;box-shadow:var(--shadow)}
+.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:35px}
+.contact-card{background:var(--light);padding:24px;border-radius:12px;margin-bottom:15px}
+.contact-card h3{color:var(--navy);margin-top:0}
+footer{background:#061a32;color:white;padding:55px 22px 20px}
+.footer-grid{max-width:1200px;margin:auto;display:grid;grid-template-columns:2fr 1fr 1fr;gap:35px}
+footer h3,footer h4{color:var(--gold)}
+footer p,footer a{color:#c6d2e0;font-size:13px;line-height:1.8}
+.footer-bottom{max-width:1200px;margin:30px auto 0;padding-top:18px;border-top:1px solid #ffffff25;color:#9fb0c5;font-size:12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.modal{position:fixed;inset:0;background:#061a32aa;z-index:50;display:none;align-items:center;justify-content:center;padding:18px}
+.modal.show{display:flex}
+.modal-box{background:white;border-radius:14px;padding:25px;width:min(620px,100%);max-height:90vh;overflow:auto;position:relative}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.modal-head h2{color:var(--navy);margin:0}
+.close{border:0;background:#edf2f8;border-radius:50%;width:34px;height:34px;font-size:20px}
+.cart-row{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:12px 0}
+.qty{display:flex;align-items:center;gap:8px}
+.qty button{border:1px solid var(--line);background:white;border-radius:5px;padding:4px 9px}
+.cart-total{display:flex;justify-content:space-between;font-size:20px;font-weight:900;color:var(--navy);padding:20px 0}
+.admin-layout{display:grid;grid-template-columns:210px 1fr;gap:20px}
+.admin-side{background:var(--navy);color:white;padding:15px;border-radius:10px;align-self:start}
+.admin-side button{width:100%;text-align:left;margin:4px 0;background:transparent;color:white;border:0;padding:11px;border-radius:6px}
+.admin-side button:hover,.admin-side button.active{background:#ffffff22}
+.admin-main{min-width:0}
+.admin-table{width:100%;border-collapse:collapse;font-size:13px}
+.admin-table th,.admin-table td{padding:11px;border-bottom:1px solid var(--line);text-align:left}
+.admin-table th{background:var(--light);color:var(--navy)}
+.admin-panel{display:none}
+.admin-panel.active{display:block}
+.admin-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.badge{display:inline-block;padding:4px 8px;background:#e6f4ed;color:#18734a;border-radius:20px;font-size:11px;font-weight:700}
+.notice{padding:12px 14px;border-radius:8px;margin:12px 0;font-size:13px;display:none}
+.notice.show{display:block}
+.notice.error{background:#fff0f0;color:#a22}
+.notice.success{background:#eaf8f0;color:#17643c}
+.empty{text-align:center;padding:45px 15px;color:var(--muted)}
+.hidden{display:none!important}
+.mobile-menu{display:none}
+[dir="rtl"]{text-align:right}
+[dir="rtl"] .navlinks{direction:rtl}
+[dir="rtl"] .admin-side button{text-align:right}
+@media(max-width:900px){.navlinks{display:none}.navlinks.open{display:flex;position:absolute;top:76px;left:0;right:0;background:white;padding:20px;flex-direction:column;box-shadow:var(--shadow)}.mobile-menu{display:inline-block}.category-grid{grid-template-columns:repeat(3,1fr)}.product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.footer-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.topbar{font-size:11px}.brand{font-size:15px}.logo{width:38px;height:38px}.nav{padding:10px 14px}.nav-actions .btn{padding:9px 10px;font-size:12px}.hero{min-height:490px}.hero-inner{padding:55px 22px}.section{padding:55px 16px}.category-grid{grid-template-columns:repeat(2,1fr)}.product-grid{gap:10px}.product-image{height:150px}.product-body{padding:11px}.product h3{font-size:15px}.product-actions{gap:5px}.product-actions button{font-size:10px;padding:8px 5px}.about-grid,.contact-grid{grid-template-columns:1fr}.about-photo{height:260px}.feature-list{grid-template-columns:1fr 1fr}.footer-grid{grid-template-columns:1fr}.admin-layout{grid-template-columns:1fr}.admin-side{display:flex;overflow:auto;gap:5px}.admin-side button{white-space:nowrap;width:auto}.admin-table{min-width:600px}.table-wrap{overflow:auto}.join-card{padding:20px}}
+@media print{body *{visibility:hidden!important}#printArea,#printArea *{visibility:visible!important}#printArea{position:absolute;left:0;top:0;width:100%;padding:25px}#printArea h2{color:#09264a}}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <span>Global Trading • Sri Lanka & Saudi Arabia</span>
+  <span>centralexpo@outlook.com</span>
+</div>
+<header>
+  <nav class="nav">
+    <a class="brand" href="#home">
+      <span class="logo">CE</span>
+      <span>CENTRAL EXPO<small>INTERNATIONAL</small></span>
+    </a>
+    <div class="navlinks" id="navlinks">
+      <a href="#home" data-i18n="home">Home</a>
+      <a href="#products" data-i18n="products">Products</a>
+      <a href="#about" data-i18n="about">About Us</a>
+      <a href="#contact" data-i18n="contact">Contact</a>
+      <a href="#join" data-i18n="join">Join With Us</a>
+    </div>
+    <div class="nav-actions">
+      <button class="iconbtn" onclick="toggleLanguage()" id="langBtn">العربية</button>
+      <button class="iconbtn" onclick="openCart()">Cart <span id="cartCount">0</span></button>
+      <button class="btn btn-primary" onclick="openAdminLogin()">Admin</button>
+      <button class="iconbtn mobile-menu" onclick="document.getElementById('navlinks').classList.toggle('open')">☰</button>
+    </div>
+  </nav>
+</header>
+
+<main id="publicSite">
+<section class="hero" id="home">
+  <div class="hero-inner">
+    <div class="eyebrow" data-i18n="heroEyebrow">Connecting Quality With The World</div>
+    <h1 data-i18n="heroTitle">Premium Products.<br>Global Connections.</h1>
+    <p data-i18n="heroText">Your trusted international trading partner for premium tea, coffee, spices, health and beauty products from Sri Lanka to the world.</p>
+    <div class="hero-buttons">
+      <a href="#products" class="btn btn-gold" data-i18n="explore">Explore Products</a>
+      <a href="#join" class="btn btn-outline" style="background:#ffffff;color:#09264a" data-i18n="becomePartner">Become a Partner</a>
+    </div>
+  </div>
+</section>
+
+<section class="stats">
+  <div class="stats-inner">
+    <div class="stat"><strong id="followerCount">390+</strong><span data-i18n="globalPartners">Global Community</span></div>
+    <div class="stat"><strong>2</strong><span data-i18n="countries">Countries</span></div>
+    <div class="stat"><strong>5</strong><span data-i18n="categories">Product Categories</span></div>
+    <div class="stat"><strong>100%</strong><span data-i18n="commitment">Commitment to Quality</span></div>
+  </div>
+</section>
+
+<section class="section" id="categories">
+  <div class="container">
+    <div class="section-head"><div class="eyebrow">Our Catalogue</div><h2 data-i18n="categoriesTitle">Explore Our Categories</h2><p data-i18n="categoriesText">Discover carefully selected products for businesses, retailers and distributors.</p></div>
+    <div class="category-grid">
+      <div class="category" onclick="filterCategory('Tea')"><div class="symbol">🍃</div><span data-i18n="tea">Tea</span></div>
+      <div class="category" onclick="filterCategory('Coffee')"><div class="symbol">☕</div><span data-i18n="coffee">Coffee</span></div>
+      <div class="category" onclick="filterCategory('Spice')"><div class="symbol">🌶️</div><span data-i18n="spice">Spice</span></div>
+      <div class="category" onclick="filterCategory('Health & Beauty')"><div class="symbol">🌿</div><span data-i18n="health">Health & Beauty</span></div>
+      <div class="category" onclick="filterCategory('Other Products')"><div class="symbol">📦</div><span data-i18n="other">Other Products</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="products" style="background:var(--light)">
+  <div class="container">
+    <div class="section-head"><div class="eyebrow">Central Expo Collection</div><h2 data-i18n="featuredTitle">Our Products</h2><p data-i18n="featuredText">Browse our range and contact us for wholesale and business enquiries.</p></div>
+    <div class="product-toolbar">
+      <input id="productSearch" placeholder="Search products..." oninput="renderProducts()" style="max-width:350px">
+      <select id="categoryFilter" onchange="renderProducts()" style="max-width:250px">
+        <option value="">All Categories</option>
+        <option>Tea</option><option>Coffee</option><option>Spice</option><option>Health & Beauty</option><option>Other Products</option>
+      </select>
+    </div>
+    <div class="product-grid" id="productGrid"><div class="empty">Loading products...</div></div>
+  </div>
+</section>
+
+<section class="section" id="about">
+  <div class="container about-grid">
+    <img class="about-photo" src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1100&q=85" alt="International business meeting">
+    <div class="about-copy">
+      <div class="eyebrow">Who We Are</div>
+      <h2 data-i18n="aboutTitle">Connecting Sri Lankan Quality With Global Markets</h2>
+      <p data-i18n="aboutText">Central Expo International (PVT) Limited is an international trading company focused on connecting quality products with customers and business partners across markets. With our presence in Sri Lanka and Saudi Arabia, we aim to build trusted relationships through quality, reliability and professional service.</p>
+      <div class="feature-list">
+        <div class="feature">✓ Quality Focus</div><div class="feature">✓ Trusted Partnerships</div>
+        <div class="feature">✓ Global Connections</div><div class="feature">✓ Customer Commitment</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section join" id="join">
+  <div class="container">
+    <div class="section-head"><div class="eyebrow">Grow With Us</div><h2 data-i18n="joinTitle">Become a Central Expo Partner</h2><p data-i18n="joinText">Join our growing business network and explore opportunities with Central Expo International.</p></div>
+    <div class="join-card">
+      <form id="dealerForm">
+        <div class="field"><label data-i18n="businessName">Business Name</label><input name="business_name" required></div>
+        <div class="field"><label data-i18n="ownerName">Owner's Name</label><input name="owner_name" required></div>
+        <div class="field"><label>Email</label><input name="email" type="email" required></div>
+        <div class="field"><label data-i18n="contactNumber">Contact Number</label><input name="contact_number" required></div>
+        <div class="field"><label data-i18n="whatsappNumber">WhatsApp Number</label><input name="whatsapp_number" required></div>
+        <div class="notice" id="dealerNotice"></div>
+        <button class="btn btn-primary" style="width:100%" type="submit" data-i18n="submitApplication">Submit Registration</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="contact">
+  <div class="container">
+    <div class="section-head"><div class="eyebrow">Get In Touch</div><h2 data-i18n="contactTitle">Contact Central Expo</h2><p data-i18n="contactText">Our teams in Sri Lanka and Saudi Arabia are ready to assist you.</p></div>
+    <div class="contact-grid">
+      <div>
+        <div class="contact-card"><h3>Sri Lanka Head Office</h3><p>Central Expo International (PVT) Limited<br>Kandy Road - 20500, Gampola, Sri Lanka</p><p>+94 81 490 6251<br>+94 76 703 0898</p></div>
+        <div class="contact-card"><h3>Saudi Representative Office</h3><p>Central Expo International (PVT) Limited<br>Serafi Megamall, Jeddah, Saudi Arabia</p><p>+966 55 712 4062</p></div>
+      </div>
+      <div class="contact-card">
+        <h3>Email & Business Enquiries</h3>
+        <p>centralexpo@outlook.com</p>
+        <a class="btn btn-primary" href="mailto:centralexpo@outlook.com">Send Email</a>
+        <a class="btn btn-gold" href="https://wa.me/966557124062" target="_blank" rel="noopener">WhatsApp Us</a>
+        <p style="margin-top:25px">For wholesale enquiries, distribution opportunities and product information, please contact our team.</p>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer id="siteFooter">
+  <div class="footer-grid">
+    <div><h3>CENTRAL EXPO INTERNATIONAL</h3><p>Connecting quality products with global markets. Your trusted partner for international trading and business opportunities.</p></div>
+    <div><h4>Quick Links</h4><p><a href="#home">Home</a><br><a href="#products">Products</a><br><a href="#about">About Us</a><br><a href="#join">Join With Us</a></p></div>
+    <div><h4>Contact</h4><p>centralexpo@outlook.com<br>+966 55 712 4062<br>Gampola, Sri Lanka<br>Jeddah, Saudi Arabia</p><p><a href="https://www.facebook.com/" target="_blank">Facebook</a> · <a href="https://www.instagram.com/" target="_blank">Instagram</a><br><a href="https://www.tiktok.com/" target="_blank">TikTok</a> · <a href="https://www.youtube.com/" target="_blank">YouTube</a></p></div>
+  </div>
+  <div class="footer-bottom"><span>© <span id="year"></span> Central Expo International (PVT) Limited. All rights reserved.</span><span>Professional Global Trading</span></div>
+</footer>
+
+<!-- Cart -->
+<div class="modal" id="cartModal">
+  <div class="modal-box">
+    <div class="modal-head"><h2>Your Shopping Cart</h2><button class="close" onclick="closeModal('cartModal')">×</button></div>
+    <div id="cartItems"></div>
+    <div class="cart-total"><span>Total</span><span id="cartTotal">SAR 0.00</span></div>
+    <form id="checkoutForm">
+      <h3 style="color:var(--navy)">Checkout Details</h3>
+      <div class="field"><label>Full Name</label><input name="customer_name" required></div>
+      <div class="field"><label>Contact Number</label><input name="contact_number" required></div>
+      <div class="field"><label>Delivery Address</label><textarea name="delivery_address" rows="2" required></textarea></div>
+      <div class="field"><label>Remarks</label><textarea name="remarks" rows="2"></textarea></div>
+      <div class="notice" id="checkoutNotice"></div>
+      <button class="btn btn-light" type="button" style="width:100%;margin-bottom:9px" onclick="downloadOrderPDF()">Download Order PDF</button>
+      <button class="btn btn-primary" type="submit" style="width:100%">Place Order & Continue to WhatsApp</button>
+    </form>
+  </div>
+</div>
+
+<!-- Admin Login -->
+<div class="modal" id="loginModal">
+  <div class="modal-box" style="max-width:420px">
+    <div class="modal-head"><h2>Admin Login</h2><button class="close" onclick="closeModal('loginModal')">×</button></div>
+    <form id="loginForm">
+      <div class="field"><label>Email</label><input name="email" type="email" required value="orders.primedeals@gmail.com"></div>
+      <div class="field"><label>Password</label><input name="password" type="password" required></div>
+      <div class="notice" id="loginNotice"></div>
+      <button class="btn btn-primary" style="width:100%">Login to Admin Panel</button>
+    </form>
+  </div>
+</div>
+
+<!-- Admin Dashboard -->
+<section class="section hidden" id="adminSite" style="min-height:80vh;background:var(--light)">
+  <div class="container">
+    <div class="admin-top"><div><div class="eyebrow">Central Expo Management</div><h2 style="color:var(--navy);margin:7px 0">Admin Dashboard</h2></div><button class="btn btn-danger" onclick="adminLogout()">Logout</button></div>
+    <div class="admin-layout">
+      <aside class="admin-side">
+        <button class="active" onclick="showAdminPanel('productsPanel',this)">Products</button>
+        <button onclick="showAdminPanel('ordersPanel',this)">Orders</button>
+        <button onclick="showAdminPanel('dealersPanel',this)">Dealers</button>
+        <button onclick="showAdminPanel('statsPanel',this)">Website Stats</button>
+      </aside>
+      <div class="admin-main">
+        <div class="admin-panel active" id="productsPanel">
+          <div class="admin-top"><h3>Product Management</h3><button class="btn btn-primary" onclick="openProductEditor()">+ Add Product</button></div>
+          <div class="table-wrap"><table class="admin-table"><thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Status</th><th>Actions</th></tr></thead><tbody id="adminProducts"></tbody></table></div>
+        </div>
+        <div class="admin-panel" id="ordersPanel">
+          <div class="admin-top"><h3>Customer Orders</h3><button class="btn btn-light" onclick="loadAdminOrders()">Refresh</button></div>
+          <div class="table-wrap"><table class="admin-table"><thead><tr><th>Date</th><th>Customer</th><th>Contact</th><th>Total</th><th>Status</th><th>Update</th></tr></thead><tbody id="adminOrders"></tbody></table></div>
+        </div>
+        <div class="admin-panel" id="dealersPanel">
+          <div class="admin-top"><h3>Dealer Registrations</h3><button class="btn btn-light" onclick="loadAdminDealers()">Refresh</button></div>
+          <div class="table-wrap"><table class="admin-table"><thead><tr><th>Business</th><th>Owner</th><th>Email</th><th>Contact</th><th>WhatsApp</th><th>Date</th></tr></thead><tbody id="adminDealers"></tbody></table></div>
+        </div>
+        <div class="admin-panel" id="statsPanel">
+          <h3>Website Statistics</h3>
+          <div class="contact-card"><p>Global Community Counter</p><h2 id="adminFollowerCount" style="color:var(--navy)">390</h2><p>This counter increases automatically when a dealer registers successfully.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Product Editor -->
+<div class="modal" id="productModal">
+  <div class="modal-box">
+    <div class="modal-head"><h2 id="editorTitle">Add Product</h2><button class="close" onclick="closeModal('productModal')">×</button></div>
+    <form id="productForm">
+      <input type="hidden" name="id">
+      <div class="field"><label>Product Name (English)</label><input name="name_en" required></div>
+      <div class="field"><label>Product Name (Arabic)</label><input name="name_ar"></div>
+      <div class="field"><label>Category</label><select name="category" required><option>Tea</option><option>Coffee</option><option>Spice</option><option>Health & Beauty</option><option>Other Products</option></select></div>
+      <div class="field"><label>Description (English)</label><textarea name="description_en" rows="3"></textarea></div>
+      <div class="field"><label>Description (Arabic)</label><textarea name="description_ar" rows="3"></textarea></div>
+      <div class="field"><label>Wholesale Price (SAR)</label><input name="price_sar" type="number" min="0" step="0.01" required></div>
+      <div class="field"><label>Product Media (up to 10 images and 1 video)</label><input id="mediaFiles" type="file" accept="image/*,video/*" multiple></div>
+      <div id="existingMedia" style="font-size:12px;color:var(--muted);margin-bottom:12px"></div>
+      <div class="notice" id="productNotice"></div>
+      <button class="btn btn-primary" style="width:100%">Save Product</button>
+    </form>
+  </div>
+</div>
+
+<div id="printArea" class="hidden"></div>
+
+<script>
+/* ================= CONFIGURATION ================= */
+const SUPABASE_URL = "https://htahzzjselplzwxblmom.supabase.co";
+const SUPABASE_KEY = "sb_publishable_GCaSW3-f8dvRIzvcFbr5vA_0_rDoCyS";
+const ORDER_WHATSAPP = "966557124062";
+const BUCKET = "product-media";
+
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+let products = [];
+let mediaByProduct = {};
+let cart = [];
+let language = "en";
+let editingProductId = null;
+let currentAdmin = null;
+
+const categories = ["Tea","Coffee","Spice","Health & Beauty","Other Products"];
+const fallbackImages = {
+  "Tea":"https://images.unsplash.com/photo-1544787219-7f47ccb76574?auto=format&fit=crop&w=900&q=80",
+  "Coffee":"https://images.unsplash.com/photo-1445116572660-236099ec97a0?auto=format&fit=crop&w=900&q=80",
+  "Spice":"https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=900&q=80",
+  "Health & Beauty":"https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=900&q=80",
+  "Other Products":"https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=900&q=80"
+};
+
+const translations = {
+  en:{
+    home:"Home",products:"Products",about:"About Us",contact:"Contact",join:"Join With Us",
+    heroEyebrow:"Connecting Quality With The World",heroTitle:"Premium Products. Global Connections.",
+    heroText:"Your trusted international trading partner for premium tea, coffee, spices, health and beauty products from Sri Lanka to the world.",
+    explore:"Explore Products",becomePartner:"Become a Partner",globalPartners:"Global Community",
+    countries:"Countries",categories:"Product Categories",commitment:"Commitment to Quality",
+    categoriesTitle:"Explore Our Categories",categoriesText:"Discover carefully selected products for businesses, retailers and distributors.",
+    tea:"Tea",coffee:"Coffee",spice:"Spice",health:"Health & Beauty",other:"Other Products",
+    featuredTitle:"Our Products",featuredText:"Browse our range and contact us for wholesale and business enquiries.",
+    aboutTitle:"Connecting Sri Lankan Quality With Global Markets",
+    aboutText:"Central Expo International (PVT) Limited is an international trading company focused on connecting quality products with customers and business partners across markets. With our presence in Sri Lanka and Saudi Arabia, we aim to build trusted relationships through quality, reliability and professional service.",
+    joinTitle:"Become a Central Expo Partner",joinText:"Join our growing business network and explore opportunities with Central Expo International.",
+    businessName:"Business Name",ownerName:"Owner's Name",contactNumber:"Contact Number",whatsappNumber:"WhatsApp Number",submitApplication:"Submit Registration",
+    contactTitle:"Contact Central Expo",contactText:"Our teams in Sri Lanka and Saudi Arabia are ready to assist you."
+  },
+  ar:{
+    home:"الرئيسية",products:"المنتجات",about:"من نحن",contact:"اتصل بنا",join:"انضم إلينا",
+    heroEyebrow:"نربط الجودة بالعالم",heroTitle:"منتجات متميزة. علاقات عالمية.",
+    heroText:"شريككم التجاري الدولي الموثوق لمنتجات الشاي والقهوة والتوابل والصحة والجمال من سريلانكا إلى العالم.",
+    explore:"استكشف المنتجات",becomePartner:"كن شريكاً",globalPartners:"مجتمعنا العالمي",
+    countries:"دول",categories:"فئات المنتجات",commitment:"التزام بالجودة",
+    categoriesTitle:"اكتشف فئات منتجاتنا",categoriesText:"اكتشف منتجات مختارة بعناية للشركات وتجار التجزئة والموزعين.",
+    tea:"الشاي",coffee:"القهوة",spice:"التوابل",health:"الصحة والجمال",other:"منتجات أخرى",
+    featuredTitle:"منتجاتنا",featuredText:"تصفح منتجاتنا وتواصل معنا لاستفسارات البيع بالجملة والأعمال.",
+    aboutTitle:"نربط الجودة السريلانكية بالأسواق العالمية",
+    aboutText:"شركة سنترال إكسبو إنترناشيونال هي شركة تجارة دولية تهدف إلى ربط المنتجات عالية الجودة بالعملاء وشركاء الأعمال في مختلف الأسواق. ومن خلال وجودنا في سريلانكا والمملكة العربية السعودية، نسعى إلى بناء علاقات موثوقة قائمة على الجودة والاعتمادية والخدمة المهنية.",
+    joinTitle:"كن شريكاً لسنترال إكسبو",joinText:"انضم إلى شبكة أعمالنا المتنامية واكتشف فرص التعاون مع سنترال إكسبو إنترناشيونال.",
+    businessName:"اسم الشركة",ownerName:"اسم المالك",contactNumber:"رقم الاتصال",whatsappNumber:"رقم واتساب",submitApplication:"إرسال التسجيل",
+    contactTitle:"تواصل مع سنترال إكسبو",contactText:"فريقنا في سريلانكا والمملكة العربية السعودية جاهز لمساعدتك."
+  }
+};
+
+function money(n){return "SAR "+Number(n||0).toFixed(2)}
+function escapeHTML(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function notice(id,msg,type="success"){const el=document.getElementById(id);if(!el)return;el.textContent=msg;el.className="notice show "+(type==="error"?"error":"success")}
+function clearNotice(id){const el=document.getElementById(id);if(el)el.className="notice"}
+function openModal(id){document.getElementById(id).classList.add("show")}
+function closeModal(id){document.getElementById(id).classList.remove("show")}
+function setBusy(button,busy,label){if(!button)return;button.disabled=busy;if(busy)button.dataset.old=button.textContent;button.textContent=busy?"Please wait...":(button.dataset.old||label||"Submit")}
+
+function toggleLanguage(){
+  language=language==="en"?"ar":"en";
+  document.documentElement.lang=language;
+  document.documentElement.dir=language==="ar"?"rtl":"ltr";
+  document.getElementById("langBtn").textContent=language==="en"?"العربية":"English";
+  document.querySelectorAll("[data-i18n]").forEach(el=>{
+    const key=el.dataset.i18n;
+    if(translations[language][key])el.textContent=translations[language][key];
+  });
+  renderProducts();
+}
+
+async function loadProducts(){
+  const {data,error}=await db.from("products").select("*").eq("is_active",true).order("created_at",{ascending:false});
+  if(error){console.error(error);document.getElementById("productGrid").innerHTML='<div class="empty">Unable to load products. Please try again later.</div>';return}
+  products=data||[];
+  await loadMedia();
+  renderProducts();
+}
+async function loadMedia(){
+  mediaByProduct={};
+  if(!products.length)return;
+  const ids=products.map(p=>p.id);
+  const {data,error}=await db.from("product_media").select("*").in("product_id",ids).order("sort_order");
+  if(error){console.warn(error);return}
+  (data||[]).forEach(m=>{
+    const {data:publicData}=db.storage.from(BUCKET).getPublicUrl(m.storage_path);
+    (mediaByProduct[m.product_id] ||= []).push({...m,url:publicData.publicUrl});
+  });
+}
+function productName(p){return language==="ar"?(p.name_ar||p.name_en):p.name_en}
+function productDescription(p){return language==="ar"?(p.description_ar||p.description_en||""):(p.description_en||"")}
+function renderProducts(){
+  const grid=document.getElementById("productGrid");
+  const q=(document.getElementById("productSearch").value||"").toLowerCase();
+  const cat=document.getElementById("categoryFilter").value;
+  const filtered=products.filter(p=>(!cat||p.category===cat)&&(`${p.name_en} ${p.name_ar||""} ${p.description_en||""}`).toLowerCase().includes(q));
+  if(!filtered.length){grid.innerHTML='<div class="empty">No products found. Please check back soon.</div>';return}
+  grid.innerHTML=filtered.map(p=>{
+    const media=mediaByProduct[p.id]||[];
+    const img=media.find(m=>m.media_type==="image")?.url||fallbackImages[p.category]||fallbackImages["Other Products"];
+    const desc=productDescription(p);
+    return `<article class="product">
+      <div class="product-image"><img src="${escapeHTML(img)}" alt="${escapeHTML(productName(p))}" loading="lazy"></div>
+      <div class="product-body">
+        <div class="product-cat">${escapeHTML(p.category)}</div>
+        <h3>${escapeHTML(productName(p))}</h3>
+        <div class="desc" id="desc-${p.id}">${escapeHTML(desc)}</div>
+        ${desc.length>85?`<button class="seemore" onclick="toggleDescription('${p.id}',this)">See More</button>`:""}
+        <div class="price">${money(p.price_sar)}</div>
+        <div class="product-actions">
+          <button class="btn btn-primary" onclick="addToCart('${p.id}')">Add to Cart</button>
+          <button class="btn btn-light" onclick="whatsappProduct('${p.id}')">WhatsApp</button>
+          <button class="btn btn-light" onclick="shareProduct('${p.id}')">Share</button>
+        </div>
+      </div>
+    </article>`;
+  }).join("");
+}
+function toggleDescription(id,btn){const el=document.getElementById("desc-"+id);el.classList.toggle("expanded");btn.textContent=el.classList.contains("expanded")?"See Less":"See More"}
+function filterCategory(c){document.getElementById("categoryFilter").value=c;document.getElementById("products").scrollIntoView({behavior:"smooth"});renderProducts()}
+function addToCart(id){
+  const p=products.find(x=>x.id===id);if(!p)return;
+  const existing=cart.find(x=>x.id===id);
+  if(existing)existing.quantity++;else cart.push({id:p.id,name:p.name_en,price:Number(p.price_sar),quantity:1});
+  updateCartCount();
+}
+function updateCartCount(){document.getElementById("cartCount").textContent=cart.reduce((a,x)=>a+x.quantity,0)}
+function cartTotal(){return cart.reduce((a,x)=>a+x.price*x.quantity,0)}
+function openCart(){renderCart();openModal("cartModal")}
+function renderCart(){
+  const el=document.getElementById("cartItems");
+  if(!cart.length)el.innerHTML='<div class="empty">Your cart is empty.</div>';
+  else el.innerHTML=cart.map(x=>`<div class="cart-row"><div><strong>${escapeHTML(x.name)}</strong><br><small>${money(x.price)} each</small></div><div class="qty"><button onclick="changeQty('${x.id}',-1)">−</button>${x.quantity}<button onclick="changeQty('${x.id}',1)">+</button></div><strong>${money(x.price*x.quantity)}</strong></div>`).join("");
+  document.getElementById("cartTotal").textContent=money(cartTotal());
+}
+function changeQty(id,n){const x=cart.find(i=>i.id===id);if(!x)return;x.quantity+=n;if(x.quantity<=0)cart=cart.filter(i=>i.id!==id);updateCartCount();renderCart()}
+function whatsappProduct(id){
+  const p=products.find(x=>x.id===id);if(!p)return;
+  const text=`Hello Central Expo International, I am interested in:\n${p.name_en}\nPrice: ${money(p.price_sar)}\nPlease share more details.`;
+  window.open("https://wa.me/"+ORDER_WHATSAPP+"?text="+encodeURIComponent(text),"_blank");
+}
+async function shareProduct(id){
+  const p=products.find(x=>x.id===id);if(!p)return;
+  const data={title:p.name_en,text:"Product from Central Expo International",url:location.href.split("#")[0]+"#products"};
+  try{if(navigator.share)await navigator.share(data);else{await navigator.clipboard.writeText(data.url);alert("Product link copied.")}}catch(e){}
+}
+function downloadOrderPDF(){
+  if(!cart.length){alert("Your cart is empty.");return}
+  const f=new FormData(document.getElementById("checkoutForm"));
+  const customer=f.get("customer_name")||"";
+  const contact=f.get("contact_number")||"";
+  const address=f.get("delivery_address")||"";
+  const remarks=f.get("remarks")||"";
+  const rows=cart.map(x=>`<tr><td>${escapeHTML(x.name)}</td><td>${x.quantity}</td><td>${money(x.price)}</td><td>${money(x.price*x.quantity)}</td></tr>`).join("");
+  const area=document.getElementById("printArea");
+  area.classList.remove("hidden");
+  area.innerHTML=`<h2>CENTRAL EXPO INTERNATIONAL</h2><h3>Order Summary</h3><p><b>Customer:</b> ${escapeHTML(customer)}<br><b>Contact:</b> ${escapeHTML(contact)}<br><b>Delivery Address:</b> ${escapeHTML(address)}<br><b>Remarks:</b> ${escapeHTML(remarks)}</p><table border="1" cellspacing="0" cellpadding="8" width="100%"><tr><th>Product</th><th>Qty</th><th>Unit Price</th><th>Total</th></tr>${rows}</table><h3>Total: ${money(cartTotal())}</h3><p>Thank you for choosing Central Expo International.</p>`;
+  window.print();
+  setTimeout(()=>area.classList.add("hidden"),1000);
+}
+
+document.getElementById("dealerForm").addEventListener("submit",async e=>{
+  e.preventDefault();clearNotice("dealerNotice");
+  const form=new FormData(e.target);
+  const button=e.target.querySelector("button[type=submit]");setBusy(button,true);
+  try{
+    const {data,error}=await db.rpc("register_dealer",{
+      p_business_name:form.get("business_name").trim(),
+      p_owner_name:form.get("owner_name").trim(),
+      p_email:form.get("email").trim(),
+      p_contact_number:form.get("contact_number").trim(),
+      p_whatsapp_number:form.get("whatsapp_number").trim()
+    });
+    if(error)throw error;
+    if(data?.success===false)throw new Error("Registration could not be completed.");
+    notice("dealerNotice","Thank you! Your dealer registration was successful.");
+    e.target.reset();await loadStats();
+  }catch(err){console.error(err);notice("dealerNotice",err.message||"Registration failed. Please try again.","error")}
+  finally{setBusy(button,false)}
+});
+
+document.getElementById("checkoutForm").addEventListener("submit",async e=>{
+  e.preventDefault();clearNotice("checkoutNotice");
+  if(!cart.length){notice("checkoutNotice","Your cart is empty.","error");return}
+  const form=new FormData(e.target);
+  const items=cart.map(x=>({product_id:x.id,quantity:x.quantity}));
+  const button=e.target.querySelector('button[type="submit"]');setBusy(button,true);
+  try{
+    const {data,error}=await db.rpc("place_order",{
+      p_customer_name:form.get("customer_name").trim(),
+      p_contact_number:form.get("contact_number").trim(),
+      p_delivery_address:form.get("delivery_address").trim(),
+      p_remarks:form.get("remarks").trim(),
+      p_items:items
+    });
+    if(error)throw error;
+    if(!data?.success)throw new Error("Order could not be saved.");
+    const orderId=data.order_id;
+    const lines=cart.map(x=>`${x.name} x ${x.quantity} = ${money(x.price*x.quantity)}`).join("\n");
+    const msg=`NEW WEBSITE ORDER\nOrder ID: ${orderId}\nCustomer: ${form.get("customer_name")}\nContact: ${form.get("contact_number")}\nAddress: ${form.get("delivery_address")}\nRemarks: ${form.get("remarks")}\n\n${lines}\n\nTotal: ${money(data.total_sar)}`;
+    notice("checkoutNotice","Order saved successfully. Opening WhatsApp...");
+    cart=[];updateCartCount();renderCart();e.target.reset();
+    window.open("https://wa.me/"+ORDER_WHATSAPP+"?text="+encodeURIComponent(msg),"_blank");
+  }catch(err){console.error(err);notice("checkoutNotice",err.message||"Unable to place order. Please try again.","error")}
+  finally{setBusy(button,false)}
+});
+
+async function loadStats(){
+  const {data,error}=await db.from("global_stats").select("follower_count").eq("id",1).single();
+  if(!error&&data){document.getElementById("followerCount").textContent=Number(data.follower_count).toLocaleString()+"+";document.getElementById("adminFollowerCount").textContent=data.follower_count}
+}
+
+function openAdminLogin(){openModal("loginModal")}
+document.getElementById("loginForm").addEventListener("submit",async e=>{
+  e.preventDefault();clearNotice("loginNotice");
+  const f=new FormData(e.target);const button=e.target.querySelector("button");setBusy(button,true);
+  try{
+    const {data,error}=await db.auth.signInWithPassword({email:f.get("email"),password:f.get("password")});
+    if(error)throw error;
+    const {data:admin,error:adminError}=await db.from("admin_users").select("user_id").eq("user_id",data.user.id).maybeSingle();
+    if(adminError||!admin)throw new Error("This account does not have administrator access.");
+    currentAdmin=data.user;
+    closeModal("loginModal");
+    document.getElementById("publicSite").classList.add("hidden");
+    document.getElementById("siteFooter").classList.add("hidden");
+    document.getElementById("adminSite").classList.remove("hidden");
+    await loadAdminProducts();await loadAdminOrders();await loadAdminDealers();await loadStats();
+    window.scrollTo(0,0);
+  }catch(err){console.error(err);notice("loginNotice",err.message||"Login failed.","error")}
+  finally{setBusy(button,false)}
+});
+async function adminLogout(){
+  await db.auth.signOut();currentAdmin=null;
+  document.getElementById("adminSite").classList.add("hidden");
+  document.getElementById("publicSite").classList.remove("hidden");
+  document.getElementById("siteFooter").classList.remove("hidden");
+  window.scrollTo(0,0);
+}
+function showAdminPanel(id,btn){
+  document.querySelectorAll(".admin-panel").forEach(x=>x.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  document.querySelectorAll(".admin-side button").forEach(x=>x.classList.remove("active"));
+  btn.classList.add("active");
+}
+async function loadAdminProducts(){
+  const {data,error}=await db.from("products").select("*").order("created_at",{ascending:false});
+  if(error){alert(error.message);return}
+  const tbody=document.getElementById("adminProducts");
+  tbody.innerHTML=(data||[]).map(p=>`<tr><td>${escapeHTML(p.name_en)}</td><td>${escapeHTML(p.category)}</td><td>${money(p.price_sar)}</td><td>${p.is_active?'<span class="badge">Active</span>':'Inactive'}</td><td><button class="btn btn-light" onclick="editProduct('${p.id}')">Edit</button> <button class="btn btn-danger" onclick="deleteProduct('${p.id}')">Delete</button></td></tr>`).join("")||'<tr><td colspan="5">No products added yet.</td></tr>';
+}
+function openProductEditor(p=null){
+  editingProductId=p?.id||null;
+  const form=document.getElementById("productForm");form.reset();
+  form.elements.id.value=p?.id||"";
+  form.elements.name_en.value=p?.name_en||"";
+  form.elements.name_ar.value=p?.name_ar||"";
+  form.elements.category.value=p?.category||"Tea";
+  form.elements.description_en.value=p?.description_en||"";
+  form.elements.description_ar.value=p?.description_ar||"";
+  form.elements.price_sar.value=p?.price_sar||"";
+  document.getElementById("editorTitle").textContent=p?"Edit Product":"Add Product";
+  document.getElementById("existingMedia").textContent=p?"Existing media: "+(mediaByProduct[p.id]?.length||0)+" item(s). New uploads are added to this product.":"";
+  clearNotice("productNotice");openModal("productModal");
+}
+async function editProduct(id){
+  const {data,error}=await db.from("products").select("*").eq("id",id).single();
+  if(error){alert(error.message);return}openProductEditor(data);
+}
+document.getElementById("productForm").addEventListener("submit",async e=>{
+  e.preventDefault();clearNotice("productNotice");
+  const f=e.target;const button=f.querySelector("button[type=submit]");setBusy(button,true);
+  try{
+    const payload={
+      name_en:f.elements.name_en.value.trim(),
+      name_ar:f.elements.name_ar.value.trim(),
+      category:f.elements.category.value,
+      description_en:f.elements.description_en.value.trim(),
+      description_ar:f.elements.description_ar.value.trim(),
+      price_sar:Number(f.elements.price_sar.value),
+      is_active:true
+    };
+    let productId=editingProductId;
+    if(productId){
+      const {error}=await db.from("products").update(payload).eq("id",productId);if(error)throw error;
+    }else{
+      const {data,error}=await db.from("products").insert(payload).select("id").single();if(error)throw error;productId=data.id;
+    }
+    const files=[...document.getElementById("mediaFiles").files];
+    if(files.length){
+      const {data:existing,error:mediaError}=await db.from("product_media").select("*").eq("product_id",productId);
+      if(mediaError)throw mediaError;
+      let imageCount=(existing||[]).filter(x=>x.media_type==="image").length;
+      let videoCount=(existing||[]).filter(x=>x.media_type==="video").length;
+      for(const file of files){
+        const isVideo=file.type.startsWith("video/");
+        if(!file.type.startsWith("image/")&&!isVideo)continue;
+        if(isVideo&&videoCount>=1)throw new Error("Only one video is allowed per product.");
+        if(!isVideo&&imageCount>=10)throw new Error("A maximum of 10 images is allowed per product.");
+        const path=productId+"/"+Date.now()+"-"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+        const {error:uploadError}=await db.storage.from(BUCKET).upload(path,file,{upsert:false});
+        if(uploadError)throw uploadError;
+        const {error:insertError}=await db.from("product_media").insert({product_id:productId,media_type:isVideo?"video":"image",storage_path:path,sort_order:(existing||[]).length+1});
+        if(insertError)throw insertError;
+        if(isVideo)videoCount++;else imageCount++;
+      }
+    }
+    closeModal("productModal");await loadAdminProducts();await loadProducts();
+  }catch(err){console.error(err);notice("productNotice",err.message||"Could not save product.","error")}
+  finally{setBusy(button,false)}
+});
+async function deleteProduct(id){
+  if(!confirm("Delete this product?"))return;
+  const {error}=await db.from("products").delete().eq("id",id);
+  if(error){alert(error.message);return}
+  await loadAdminProducts();await loadProducts();
+}
+async function loadAdminOrders(){
+  const {data,error}=await db.from("orders").select("*").order("created_at",{ascending:false});
+  if(error){console.error(error);document.getElementById("adminOrders").innerHTML="<tr><td colspan='6'>Unable to load orders.</td></tr>";return}
+  document.getElementById("adminOrders").innerHTML=(data||[]).map(o=>`<tr><td>${new Date(o.created_at).toLocaleDateString()}</td><td>${escapeHTML(o.customer_name)}</td><td>${escapeHTML(o.contact_number)}</td><td>${money(o.total_sar)}</td><td>${escapeHTML(o.status)}</td><td><select onchange="updateOrderStatus('${o.id}',this.value)"><option value="Pending" ${o.status==="Pending"?"selected":""}>Pending</option><option value="Processing" ${o.status==="Processing"?"selected":""}>Processing</option><option value="Completed" ${o.status==="Completed"?"selected":""}>Completed</option><option value="Cancelled" ${o.status==="Cancelled"?"selected":""}>Cancelled</option></select></td></tr>`).join("")||'<tr><td colspan="6">No orders yet.</td></tr>';
+}
+async function updateOrderStatus(id,status){
+  const {error}=await db.from("orders").update({status}).eq("id",id);
+  if(error){alert(error.message);await loadAdminOrders()}
+}
+async function loadAdminDealers(){
+  const {data,error}=await db.from("dealers").select("*").order("created_at",{ascending:false});
+  if(error){console.error(error);document.getElementById("adminDealers").innerHTML="<tr><td colspan='6'>Unable to load dealers.</td></tr>";return}
+  document.getElementById("adminDealers").innerHTML=(data||[]).map(d=>`<tr><td>${escapeHTML(d.business_name)}</td><td>${escapeHTML(d.owner_name)}</td><td>${escapeHTML(d.email)}</td><td>${escapeHTML(d.contact_number)}</td><td>${escapeHTML(d.whatsapp_number)}</td><td>${new Date(d.created_at).toLocaleDateString()}</td></tr>`).join("")||'<tr><td colspan="6">No dealer registrations yet.</td></tr>';
+}
+
+document.getElementById("year").textContent=new Date().getFullYear();
+loadProducts();
+loadStats();
+</script>
+</body>
+</html>
